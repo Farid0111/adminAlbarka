@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Avis clients : lecture publique, écriture pour tous (à restreindre avec Auth si besoin)
+    match /reviews/{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}

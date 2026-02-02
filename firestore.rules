@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Produits : lecture/écriture pour tous (à restreindre avec Auth si besoin)
+    match /products/{productId} {
+      allow read, write: if true;
+    }
+    // Commandes : lecture/écriture pour tous
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+    // Dépenses (comptabilité) : lecture/écriture pour tous
+    match /expenses/{expenseId} {
+      allow read, write: if true;
+    }
+  }
+}

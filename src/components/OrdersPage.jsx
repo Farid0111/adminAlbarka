@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import './OrdersPage.css'
+
+const STATUS_OPTIONS = ['en attente', 'en préparation', 'expédiée', 'livrée']
+
+const statusLabels = {
+  'en attente': 'En attente',
+  'en préparation': 'En préparation',
+  'expédiée': 'Expédiée',
+  'livrée': 'Livrée',
+}
+
+const statusClass = {
+  'en attente': 'status-pending',
+  'en préparation': 'status-preparing',
+  'expédiée': 'status-shipped',
+  'livrée': 'status-delivered',
+}
+
+export default function OrdersPage({ orders = [], onOrderStatusChange, error }) {
+  const [filter, setFilter] = useState('all')
+
+  const filtered = filter === 'all'
+    ? orders
+    : orders.filter((o) => o.status === filter)
+
+  const handleStatusChange = (orderId, newStatus) => {
+    if (onOrderStatusChange) onOrderStatusChange(orderId, newStatus)
+  }
+
+  if (error) {
+    return (
+      <div className="orders-page">
+        <div className="error-state">
+          <p>Impossible de charger les commandes. Vérifiez les règles Firestore.</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <section className="orders-page">
+      <div className="orders-toolbar">
+        <div className="orders-filters">
+          <span className="filter-label">Statut :</span>
+          {['all', 'en attente', 'en préparation', 'expédiée', 'livrée'].map((status) => (
+            <button
+              key={status}
+              type="button"
+              className={`filter-btn ${filter === status ? 'filter-btn--active' : ''}`}
+              onClick={() => setFilter(status)}
+            >
+              {status === 'all' ? 'Toutes' : statusLabels[status] || status}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="orders-table-wrap">
+        <table className="orders-table">
+          <thead>
+            <tr>
+              <th>N° commande</th>
+              <th>Client</th>
+              <th>Date</th>
+              <th>Articles</th>
+              <th>Total</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((order) => (
+              <tr key={order.id}>
+                <td className="col-id">{order.id}</td>
+                <td>{order.client}</td>
+                <td>{order.date}</td>
+                <td>{order.items}</td>
+                <td className="col-total">
+                  {typeof order.total === 'number'
+                    ? order.total.toFixed(0) + ' FCFA'
+                    : order.total ?? '—'}
+                </td>
+                <td>
+                  <select
+                    className={`order-status-select ${statusClass[order.status] || ''}`}
+                    value={order.status ?? ''}
+                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                    aria-label={`Changer le statut de la commande ${order.id}`}
+                    disabled={!onOrderStatusChange}
+                  >
+                    {STATUS_OPTIONS.map((status) => (
+                      <option key={status} value={status}>
+                        {statusLabels[status] || status}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {filtered.length === 0 && (
+        <p className="orders-empty">
+          {orders.length === 0 ? 'Aucune commande. Les commandes seront enregistrées dans Firestore.' : 'Aucune commande pour ce filtre.'}
+        </p>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,280 @@
+.accounting-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Résumé financier */
+.accounting-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .accounting-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.accounting-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.accounting-card:hover {
+  border-color: var(--accent-muted);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.accounting-card-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.accounting-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.accounting-card-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.accounting-card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.accounting-card-detail {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.accounting-card--revenue .accounting-card-value {
+  color: var(--accent);
+}
+
+.accounting-card--expenses .accounting-card-value {
+  color: #f59e0b;
+}
+
+.accounting-card--balance.balance-positive .accounting-card-value {
+  color: var(--success);
+}
+
+.accounting-card--balance.balance-negative .accounting-card-value {
+  color: var(--danger);
+}
+
+/* Graphique revenus par mois */
+.accounting-chart-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.accounting-section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 1.5rem 0;
+}
+
+.accounting-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  min-height: 200px;
+}
+
+.accounting-chart-bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.accounting-chart-bar-wrap {
+  flex: 1;
+  width: 100%;
+  max-width: 60px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 120px;
+}
+
+.accounting-chart-bar {
+  width: 100%;
+  background: linear-gradient(180deg, var(--accent-muted), var(--accent));
+  border-radius: 6px 6px 0 0;
+  min-height: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.35rem;
+  transition: height 0.3s ease;
+}
+
+.accounting-chart-bar-value {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  transform: rotate(-45deg);
+}
+
+.accounting-chart-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Section dépenses */
+.accounting-expenses-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.accounting-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.accounting-section-header .accounting-section-title {
+  margin: 0;
+}
+
+.accounting-empty {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+
+.accounting-empty p {
+  margin: 0.5rem 0;
+}
+
+.accounting-empty-hint {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.accounting-expenses-table-wrap {
+  overflow-x: auto;
+}
+
+.accounting-expenses-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.accounting-expenses-table th,
+.accounting-expenses-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.accounting-expenses-table th {
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.accounting-expenses-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.col-amount {
+  text-align: right !important;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.col-actions {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.col-actions .btn-sm {
+  margin-left: 0.35rem;
+}
+
+/* Formulaire dépense */
+.expense-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.expense-form .form-group label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.expense-form .form-group input,
+.expense-form .form-group select {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-dark);
+  color: var(--text);
+  font-size: 0.95rem;
+  box-sizing: border-box;
+}
+
+.expense-form .form-group input:focus,
+.expense-form .form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-muted);
+}
+
+.expense-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .accounting-chart-bar-value {
+    display: none;
+  }
+
+  .accounting-section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
