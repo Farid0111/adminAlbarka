@@ -1,7 +1,7 @@
 .product-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 .form-group {
@@ -17,12 +17,13 @@
 }
 
 .form-group input {
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--radius);
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-dark);
   color: var(--text);
   font-size: 0.95rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-group input:focus,
@@ -30,7 +31,7 @@
 .form-group select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-muted);
+  box-shadow: 0 0 0 3px var(--accent-muted);
 }
 
 .form-group input::placeholder,
@@ -39,24 +40,26 @@
 }
 
 .form-group textarea {
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--radius);
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-dark);
   color: var(--text);
   font-size: 0.95rem;
   resize: vertical;
   min-height: 80px;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-group select {
-  padding: 0.65rem 0.9rem;
-  border-radius: var(--radius);
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-dark);
   color: var(--text);
   font-size: 0.95rem;
   cursor: pointer;
+  transition: border-color var(--transition), box-shadow var(--transition);
 }
 
 .form-row {
@@ -69,9 +72,10 @@
   margin-top: 0.5rem;
   width: 80px;
   height: 80px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .form-preview img {
@@ -85,6 +89,6 @@
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 0.5rem;
-  padding-top: 1rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border);
 }

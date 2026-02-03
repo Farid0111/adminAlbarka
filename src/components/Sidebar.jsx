@@ -2,12 +2,12 @@ import { useState } from 'react'
 import './Sidebar.css'
 
 const menuItems = [
-  { id: 'dashboard', label: 'Tableau de bord', icon: '▣' },
-  { id: 'products', label: 'Produits', icon: '◇' },
-  { id: 'orders', label: 'Commandes', icon: '▢' },
-  { id: 'reviews', label: 'Avis clients', icon: '★' },
-  { id: 'accounting', label: 'Comptabilité', icon: '₣' },
-  { id: 'settings', label: 'Paramètres', icon: '⚙' },
+  { id: 'dashboard', label: 'Tableau de bord', icon: '📊' },
+  { id: 'products', label: 'Produits', icon: '📦' },
+  { id: 'orders', label: 'Commandes', icon: '🛍️' },
+  { id: 'reviews', label: 'Avis clients', icon: '⭐' },
+  { id: 'accounting', label: 'Comptabilité', icon: '💰' },
+  { id: 'settings', label: 'Paramètres', icon: '⚙️' },
 ]
 
 export default function Sidebar({ currentPage, onNavigate }) {

@@ -1,11 +1,16 @@
 import './StatsSection.css'
 
+// Paiement à la livraison : chiffre d'affaires uniquement sur les commandes livrées
+const DELIVERED_STATUS = 'livrée'
+
 export default function StatsSection({ productsCount = 0, orders = [], products = [] }) {
-  // Calculer le chiffre d'affaires total
-  const totalRevenue = orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const deliveredOrders = orders.filter((o) => (o.status || '').toLowerCase() === DELIVERED_STATUS)
+
+  // Chiffre d'affaires = uniquement commandes livrées
+  const totalRevenue = deliveredOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
   const formattedRevenue = totalRevenue.toLocaleString('fr-FR') + ' FCFA'
 
-  // Calculer le nombre total de commandes
+  // Nombre total de commandes (tous statuts)
   const ordersCount = orders.length
 
   // Calculer le nombre total d'avis clients

@@ -25,12 +25,13 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  box-shadow: var(--shadow-sm);
 }
 
 .accounting-card:hover {
-  border-color: var(--accent-muted);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-md);
 }
 
 .accounting-card-icon {
@@ -121,8 +122,9 @@
 
 .accounting-chart-bar {
   width: 100%;
-  background: linear-gradient(180deg, var(--accent-muted), var(--accent));
-  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  box-shadow: 0 -2px 8px var(--accent-glow);
   min-height: 24px;
   display: flex;
   align-items: flex-start;

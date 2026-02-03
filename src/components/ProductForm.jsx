@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import RichTextEditor from './RichTextEditor'
 import './ProductForm.css'
 
 export default function ProductForm({ product, onSubmit, onCancel }) {
@@ -60,12 +61,12 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
       </div>
       <div className="form-group">
         <label htmlFor="product-description">Description</label>
-        <textarea
+        <RichTextEditor
+          key={product?.id ?? 'new'}
           id="product-description"
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={setDescription}
           placeholder="Décrivez le produit..."
-          rows={3}
         />
       </div>
       <div className="form-group">

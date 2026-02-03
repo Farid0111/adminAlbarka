@@ -19,6 +19,13 @@
   min-height: 300px;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.chart-card:hover {
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-md);
 }
 
 .chart-title {
@@ -26,6 +33,7 @@
   font-weight: 600;
   color: var(--text);
   margin: 0 0 1.5rem 0;
+  letter-spacing: -0.02em;
 }
 
 .chart-empty {
@@ -37,7 +45,6 @@
   font-size: 0.9rem;
 }
 
-/* Graphique vertical (barres) */
 .chart-content {
   flex: 1;
   display: grid;
@@ -64,8 +71,8 @@
 .chart-bar {
   width: 100%;
   max-width: 60px;
-  background: var(--accent);
-  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   position: relative;
   transition: all 0.3s ease;
   min-height: 30px;
@@ -73,18 +80,20 @@
   align-items: flex-start;
   justify-content: center;
   padding-top: 0.5rem;
+  box-shadow: 0 -2px 8px var(--accent-glow);
 }
 
 .chart-bar:hover {
-  opacity: 0.8;
+  opacity: 0.9;
   transform: translateY(-4px);
+  box-shadow: 0 -4px 12px var(--accent-glow);
 }
 
 .chart-bar-value {
   font-size: 0.9rem;
   font-weight: 700;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color: #0c0c0f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .chart-bar-label {
@@ -115,7 +124,6 @@
   font-weight: 600;
 }
 
-/* Graphique horizontal */
 .horizontal-chart {
   display: flex;
   flex-direction: column;
@@ -141,7 +149,7 @@
 .horizontal-chart-bar-container {
   height: 32px;
   background: var(--bg-dark);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
 }
@@ -155,6 +163,7 @@
   padding-right: 0.75rem;
   transition: width 0.3s ease;
   min-width: 40px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .horizontal-chart-value {
@@ -163,7 +172,6 @@
   color: var(--text);
 }
 
-/* Responsive */
 @media (max-width: 640px) {
   .chart-content {
     grid-template-columns: repeat(2, 1fr);

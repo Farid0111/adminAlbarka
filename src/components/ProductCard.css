@@ -3,12 +3,14 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  box-shadow: var(--shadow-sm);
 }
 
 .product-card:hover {
-  border-color: var(--accent-muted);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
 }
 
 .product-card-image-wrap {
@@ -16,6 +18,7 @@
   aspect-ratio: 4/3;
   max-height: 140px;
   background: var(--bg-hover);
+  overflow: hidden;
 }
 
 .product-card-image {
@@ -23,6 +26,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-card-image {
+  transform: scale(1.03);
 }
 
 .product-card-actions {
@@ -30,12 +38,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 0.5rem;
+  padding: 0.6rem;
   display: flex;
   gap: 0.4rem;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--transition);
 }
 
 .product-card:hover .product-card-actions {
@@ -45,10 +53,11 @@
 .btn-sm {
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
+  border-radius: var(--radius-sm);
 }
 
 .product-card-body {
-  padding: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
 }
 
 .product-card-meta {
@@ -59,6 +68,7 @@
 .product-card-price {
   font-weight: 600;
   color: var(--accent);
+  letter-spacing: -0.01em;
 }
 
 .product-card-name {
@@ -66,7 +76,8 @@
   font-weight: 600;
   margin-bottom: 0.35rem;
   color: var(--text);
-  line-height: 1.3;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
 
 .product-card-rating {
@@ -118,15 +129,15 @@
 }
 
 .btn-add-review {
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.55rem;
   font-size: 0.7rem;
   font-weight: 600;
   background: var(--accent-muted);
   color: var(--accent);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background var(--transition), color var(--transition);
 }
 
 .btn-add-review:hover {
@@ -149,7 +160,7 @@
   gap: 0.75rem;
   padding: 0.75rem;
   background: var(--bg-dark);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   font-size: 0.85rem;
 }
@@ -203,7 +214,7 @@
 
 .review-feed-image-wrap {
   margin-top: 0.5rem;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--border);
 }
@@ -216,14 +227,12 @@
   width: 100%;
 }
 
-/* Variante item image seule (sans nom, note, texte) */
 .review-feed-item.review-feed-item--image-only {
   padding: 0;
   background: transparent;
   border: none;
 }
 
-/* Legacy (conservé pour compat) */
 .review-item {
   padding: 0.4rem 0;
   border-bottom: 1px solid var(--border);

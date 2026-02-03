@@ -90,24 +90,37 @@ function ExpenseForm({ expense, onSubmit, onCancel }) {
   )
 }
 
+// Paiement à la livraison : ne compter que les commandes livrées
+const DELIVERED_STATUS = 'livrée'
+
 export default function AccountingPage({ orders = [], expenses = [], onAddExpense, onUpdateExpense, onDeleteExpense }) {
   const [expenseModalOpen, setExpenseModalOpen] = useState(false)
   const [editingExpense, setEditingExpense] = useState(null)
 
-  // Revenus (chiffre d'affaires depuis les commandes)
+  const deliveredOrders = useMemo(
+    () => orders.filter((o) => (o.status || '').toLowerCase() === DELIVERED_STATUS),
+    [orders]
+  )
+
+  // Revenus (chiffre d'affaires : uniquement commandes livrées — paiement à la livraison)
   const revenueStats = useMemo(() => {
-    const total = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
-    const count = orders.length
+    const total = deliveredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
+    const count = deliveredOrders.length
     const average = count > 0 ? total / count : 0
     return { total, count, average }
-  }, [orders])
+  }, [deliveredOrders])
 
-  // Revenus par mois
+  // Revenus par mois (uniquement commandes livrées)
   const revenueByMonth = useMemo(() => {
     const byMonth = {}
-    orders.forEach((order) => {
-      const dateStr = order.date || ''
-      const monthKey = dateStr.slice(0, 7) // YYYY-MM
+    deliveredOrders.forEach((order) => {
+      const rawDate = order.date ?? order.createdAt ?? order.orderDate
+      const monthKey = rawDate?.toDate
+        ? rawDate.toDate().toISOString().slice(0, 7)
+        : typeof rawDate === 'string'
+          ? rawDate.slice(0, 7)
+          : ''
+      if (!monthKey) return
       if (!byMonth[monthKey]) byMonth[monthKey] = 0
       byMonth[monthKey] += Number(order.total) || 0
     })
@@ -115,7 +128,7 @@ export default function AccountingPage({ orders = [], expenses = [], onAddExpens
       .sort(([a], [b]) => b.localeCompare(a))
       .slice(0, 12)
       .map(([month, total]) => ({ month, total }))
-  }, [orders])
+  }, [deliveredOrders])
 
   // Total des dépenses
   const expensesTotal = useMemo(
@@ -169,7 +182,7 @@ export default function AccountingPage({ orders = [], expenses = [], onAddExpens
             <span className="accounting-card-label">Revenus (CA)</span>
             <span className="accounting-card-value">{formatAmount(revenueStats.total)}</span>
             <span className="accounting-card-detail">
-              {revenueStats.count} commande{revenueStats.count !== 1 ? 's' : ''} · Panier moyen {formatAmount(revenueStats.average)}
+              {revenueStats.count} commande{revenueStats.count !== 1 ? 's' : ''} livrée{revenueStats.count !== 1 ? 's' : ''} · Panier moyen {formatAmount(revenueStats.average)}
             </span>
           </div>
         </div>

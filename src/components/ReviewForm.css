@@ -28,10 +28,10 @@
   justify-content: center;
   background: var(--bg-dark);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   color: var(--border);
   font-size: 1.25rem;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .star-btn:hover {
@@ -67,7 +67,7 @@
 .review-form .form-group textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-muted);
+  box-shadow: 0 0 0 3px var(--accent-muted);
 }
 
 .review-form .form-group textarea {

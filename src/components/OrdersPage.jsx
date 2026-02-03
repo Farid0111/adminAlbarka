@@ -61,6 +61,7 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, error }) 
             <tr>
               <th>N° commande</th>
               <th>Client</th>
+              <th>Téléphone</th>
               <th>Date</th>
               <th>Articles</th>
               <th>Total</th>
@@ -68,12 +69,55 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, error }) 
             </tr>
           </thead>
           <tbody>
-            {filtered.map((order) => (
+            {filtered.map((order) => {
+              const clientName =
+                order.name ||
+                (typeof order.client === 'string' && order.client) ||
+                order.clientName ||
+                (typeof order.customer === 'string' && order.customer) ||
+                order.customerName ||
+                order.client?.name ||
+                order.client?.nom ||
+                order.customer?.name ||
+                order.customer?.nom ||
+                order.nom ||
+                '—'
+              const phone =
+                order.phone ||
+                order.telephone ||
+                order.tel ||
+                order.phoneNumber ||
+                order.client?.phone ||
+                order.client?.telephone ||
+                order.client?.tel ||
+                order.customer?.phone ||
+                order.customer?.telephone ||
+                order.customer?.tel ||
+                '—'
+              const rawDate = order.date ?? order.createdAt ?? order.orderDate
+              const dateStr =
+                rawDate?.toDate != null
+                  ? rawDate.toDate().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                  : rawDate != null && rawDate !== ''
+                    ? (typeof rawDate === 'string' && rawDate.length >= 10
+                        ? new Date(rawDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                        : String(rawDate))
+                    : '—'
+              return (
               <tr key={order.id}>
                 <td className="col-id">{order.id}</td>
-                <td>{order.client}</td>
-                <td>{order.date}</td>
-                <td>{order.items}</td>
+                <td>{clientName}</td>
+                <td>{phone}</td>
+                <td>{dateStr}</td>
+                <td>
+                  {Array.isArray(order.items)
+                    ? order.items.length
+                      ? `${order.items.length} article(s)`
+                      : '—'
+                    : typeof order.items === 'number'
+                      ? `${order.items} article(s)`
+                      : '—'}
+                </td>
                 <td className="col-total">
                   {typeof order.total === 'number'
                     ? order.total.toFixed(0) + ' FCFA'
@@ -95,7 +139,8 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, error }) 
                   </select>
                 </td>
               </tr>
-            ))}
+              )
+            })}
           </tbody>
         </table>
       </div>
