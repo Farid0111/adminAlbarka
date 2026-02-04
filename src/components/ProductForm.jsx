@@ -22,6 +22,7 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [shortDescription, setShortDescription] = useState('')
+  const [emoji, setEmoji] = useState('')
   const [photoUrl, setPhotoUrl] = useState('')
   const [price, setPrice] = useState('')
   const [reference, setReference] = useState('')
@@ -39,6 +40,7 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
       setName(product.name ?? '')
       setDescription(product.description ?? '')
       setShortDescription(product.shortDescription ?? '')
+      setEmoji(product.emoji ?? '')
       setPhotoUrl(product.photoUrl ?? '')
       setPrice(product.price != null ? String(product.price) : '')
       setReference(product.reference ?? '')
@@ -54,6 +56,7 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
       setName('')
       setDescription('')
       setShortDescription('')
+      setEmoji('')
       setPhotoUrl('')
       setPrice('')
       setReference('')
@@ -80,11 +83,39 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
     const productDetailsText = toPlainText(productDetails)
     const presentationText = toPlainText(presentation)
     const preparationText = toPlainText(preparation)
+    const benefitsLines = benefits
+      .split(/\r?\n/)
+      .map((b) => b.trim())
+      .filter(Boolean)
+
+    const shortText = (shortDescription || '').trim() || descriptionText
+
+    const longDescription =
+      productDetailsText ||
+      presentationText ||
+      ingredients.trim() ||
+      preparationText ||
+      benefitsLines.length ||
+      conservation.trim() ||
+      content.trim()
+        ? {
+            ...(productDetailsText && { intro: productDetailsText }),
+            ...(presentationText && { description: presentationText }),
+            ...(ingredients.trim() && { ingredients: ingredients.trim() }),
+            ...(preparationText && { preparation: preparationText }),
+            ...(benefitsLines.length && { benefits: benefitsLines }),
+            ...(conservation.trim() && { storage: conservation.trim() }),
+            ...(content.trim() && { format: content.trim() }),
+          }
+        : undefined
+
     const payload = {
       name: name.trim(),
-      ...(descriptionText && { description: descriptionText }),
-      ...(shortDescription.trim() && { shortDescription: shortDescription.trim() }),
-      ...(photoUrl.trim() && { photoUrl: photoUrl.trim() }),
+      ...(shortText && { description: shortText }), // description courte (site public)
+      ...(shortText && { shortDescription: shortText }), // on garde aussi le champ existant
+      ...(descriptionText && { longDescriptionText: descriptionText }), // trace texte brut de la description longue (optionnel)
+      ...(photoUrl.trim() && { photoUrl: photoUrl.trim(), image: photoUrl.trim() }),
+      ...(emoji.trim() && { emoji: emoji.trim() }),
       ...(priceNum !== undefined && !Number.isNaN(priceNum) && { price: priceNum }),
       ...(reference.trim() && { reference: reference.trim() }),
       ...(stockInt !== undefined && !Number.isNaN(stockInt) && stockInt >= 0 && { stock: stockInt }),
@@ -92,9 +123,10 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
       ...(presentationText && { presentation: presentationText }),
       ...(ingredients.trim() && { ingredients: ingredients.trim() }),
       ...(preparationText && { preparation: preparationText }),
-      ...(benefits.trim() && { benefits: benefits.trim() }),
+      ...(benefitsLines.length && { benefits: benefitsLines }),
       ...(conservation.trim() && { conservation: conservation.trim() }),
       ...(content.trim() && { content: content.trim() }),
+      ...(longDescription && { longDescription }),
     }
 
     if (product) {
@@ -125,6 +157,17 @@ export default function ProductForm({ product, onSubmit, onCancel }) {
           value={shortDescription}
           onChange={(e) => setShortDescription(e.target.value)}
           placeholder="Ex: Gingembre, citron et miel. Soutient les défenses naturelles et réchauffe en hiver."
+        />
+      </div>
+      <div className="form-group">
+        <label htmlFor="product-emoji">Emoji (site public)</label>
+        <input
+          id="product-emoji"
+          type="text"
+          maxLength={2}
+          value={emoji}
+          onChange={(e) => setEmoji(e.target.value)}
+          placeholder="Ex: 🟡"
         />
       </div>
       <div className="form-group">
