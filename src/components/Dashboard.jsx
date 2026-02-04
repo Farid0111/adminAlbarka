@@ -16,6 +16,7 @@ export default function Dashboard(props) {
   const ordersList = Array.isArray(safeProps.orders) ? safeProps.orders : []
   const expensesList = Array.isArray(safeProps.expenses) ? safeProps.expenses : []
   const onOrderStatusChange = safeProps.onOrderStatusChange
+  const onOrderUpdate = safeProps.onOrderUpdate
   const onAddExpense = safeProps.onAddExpense
   const onUpdateExpense = safeProps.onUpdateExpense
   const onDeleteExpense = safeProps.onDeleteExpense
@@ -68,6 +69,7 @@ export default function Dashboard(props) {
             <OrdersPage
               orders={ordersList}
               onOrderStatusChange={onOrderStatusChange}
+              onOrderUpdate={onOrderUpdate}
               error={ordersError}
             />
           )}

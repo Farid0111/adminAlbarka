@@ -17,8 +17,9 @@ const statusClass = {
   'livrée': 'status-delivered',
 }
 
-export default function OrdersPage({ orders = [], onOrderStatusChange, error }) {
+export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUpdate, error }) {
   const [filter, setFilter] = useState('all')
+  const [editingNote, setEditingNote] = useState({}) // { [orderId]: string }
 
   const filtered = filter === 'all'
     ? orders
@@ -26,6 +27,25 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, error }) 
 
   const handleStatusChange = (orderId, newStatus) => {
     if (onOrderStatusChange) onOrderStatusChange(orderId, newStatus)
+  }
+
+  const getNoteDisplay = (order) =>
+    editingNote[order.id] !== undefined ? editingNote[order.id] : (order.note ?? '')
+
+  const handleNoteChange = (orderId, value) => {
+    setEditingNote((prev) => ({ ...prev, [orderId]: value }))
+  }
+
+  const handleNoteBlur = (orderId, value) => {
+    const trimmed = value != null && String(value).trim() ? String(value).trim() : null
+    if (onOrderUpdate) {
+      onOrderUpdate(orderId, { note: trimmed })
+    }
+    setEditingNote((prev) => {
+      const next = { ...prev }
+      delete next[orderId]
+      return next
+    })
   }
 
   if (error) {
@@ -65,6 +85,7 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, error }) 
               <th>Date</th>
               <th>Articles</th>
               <th>Total</th>
+              <th>Note (téléphone)</th>
               <th>Statut</th>
             </tr>
           </thead>
@@ -122,6 +143,18 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, error }) 
                   {typeof order.total === 'number'
                     ? order.total.toFixed(0) + ' FCFA'
                     : order.total ?? '—'}
+                </td>
+                <td className="col-note">
+                  <textarea
+                    className="order-note-input"
+                    value={getNoteDisplay(order)}
+                    onChange={(e) => handleNoteChange(order.id, e.target.value)}
+                    onBlur={(e) => handleNoteBlur(order.id, e.target.value)}
+                    placeholder="Note d'appel..."
+                    rows={2}
+                    title="Note client (appel téléphone)"
+                    aria-label={`Note pour la commande ${order.id}`}
+                  />
                 </td>
                 <td>
                   <select

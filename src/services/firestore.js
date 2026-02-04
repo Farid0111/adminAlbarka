@@ -105,6 +105,12 @@ export async function updateOrderStatus(orderId, status) {
   await updateDoc(ref, { status, updatedAt: serverTimestamp() })
 }
 
+export async function updateOrder(orderId, data) {
+  const ref = orderRef(orderId)
+  const payload = { ...data, updatedAt: serverTimestamp() }
+  await updateDoc(ref, payload)
+}
+
 // ——— Dépenses (Comptabilité) ———
 const EXPENSES = 'expenses'
 

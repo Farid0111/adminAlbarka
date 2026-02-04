@@ -13,6 +13,7 @@ import {
   deleteProduct as firestoreDeleteProduct,
   addReviewToProduct,
   updateOrderStatus as firestoreUpdateOrderStatus,
+  updateOrder as firestoreUpdateOrder,
   addExpense as firestoreAddExpense,
   updateExpense as firestoreUpdateExpense,
   deleteExpense as firestoreDeleteExpense,
@@ -107,6 +108,15 @@ function App() {
     }
   }, [])
 
+  const updateOrder = useCallback(async (orderId, data) => {
+    try {
+      await firestoreUpdateOrder(orderId, data)
+    } catch (err) {
+      console.error(err)
+      alert('Erreur lors de la mise à jour de la commande.')
+    }
+  }, [])
+
   const addExpense = useCallback(async (data) => {
     try {
       await firestoreAddExpense(data)
@@ -168,6 +178,7 @@ function App() {
       orders={orders}
       expenses={expenses}
       onOrderStatusChange={updateOrderStatus}
+      onOrderUpdate={updateOrder}
       onAddExpense={addExpense}
       onUpdateExpense={updateExpense}
       onDeleteExpense={deleteExpense}
