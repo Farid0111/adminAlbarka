@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './OrdersPage.css'
+import Modal from './Modal'
 
 const STATUS_OPTIONS = ['en attente', 'en préparation', 'expédiée', 'livrée']
 
@@ -17,13 +18,47 @@ const statusClass = {
   'livrée': 'status-delivered',
 }
 
-export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUpdate, error }) {
+export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUpdate, onOrderAdd, error }) {
   const [filter, setFilter] = useState('all')
   const [editingNote, setEditingNote] = useState({}) // { [orderId]: string }
+  const [addOpen, setAddOpen] = useState(false)
+  const [newOrder, setNewOrder] = useState({ client: '', phone: '', date: '', time: '', deliveryLocation: '', items: 1, total: '', status: 'en attente', note: '' })
 
   const filtered = filter === 'all'
     ? orders
     : orders.filter((o) => o.status === filter)
+
+  // Tri : convertir date+heure en Date JS et trier décroissant (plus récentes d'abord)
+  const parseOrderDateTime = (order) => {
+    const rawDate = order.date ?? order.createdAt ?? order.orderDate
+    const rawTime = order.time ?? order.heure ?? order.orderTime
+    let d = null
+    if (rawDate?.toDate != null) d = rawDate.toDate()
+    else if (typeof rawDate === 'string' && rawDate.length >= 4) {
+      // date may be YYYY-MM-DD or full ISO
+      try { d = new Date(rawDate) } catch (e) { d = null }
+    }
+    if (!d && rawTime?.toDate != null) d = rawTime.toDate()
+    // if we have a date and a separate time string, combine them
+    if (d && typeof rawTime === 'string' && /^\d{1,2}:\d{2}/.test(rawTime)) {
+      try {
+        const [hh, mm] = rawTime.split(':').map((v) => parseInt(v, 10))
+        if (!Number.isNaN(hh) && !Number.isNaN(mm)) {
+          d.setHours(hh, mm, 0, 0)
+        }
+      } catch (e) {}
+    }
+    return d
+  }
+
+  const sorted = [...filtered].sort((a, b) => {
+    const da = parseOrderDateTime(a)
+    const db = parseOrderDateTime(b)
+    if (da && db) return db - da
+    if (da && !db) return -1
+    if (!da && db) return 1
+    return 0
+  })
 
   const handleStatusChange = (orderId, newStatus) => {
     if (onOrderStatusChange) onOrderStatusChange(orderId, newStatus)
@@ -46,6 +81,40 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUp
       delete next[orderId]
       return next
     })
+  }
+
+  const openAdd = () => setAddOpen(true)
+  const closeAdd = () => {
+    setAddOpen(false)
+    setNewOrder({ client: '', phone: '', date: '', time: '', deliveryLocation: '', items: 1, total: '', status: 'en attente', note: '' })
+  }
+
+  const handleAddChange = (key, value) => setNewOrder((s) => ({ ...s, [key]: value }))
+
+  const submitAdd = async (e) => {
+    e.preventDefault()
+    const payload = {
+      client: newOrder.client || '—',
+      phone: newOrder.phone || '—',
+      date: newOrder.date || new Date().toISOString().slice(0, 10),
+      time: newOrder.time || undefined,
+      deliveryLocation: newOrder.deliveryLocation || undefined,
+      items: Number(newOrder.items) || 0,
+      total: newOrder.total ? Number(newOrder.total) : 0,
+      status: newOrder.status || 'en attente',
+      note: newOrder.note || undefined,
+    }
+    try {
+      if (onOrderAdd) await onOrderAdd(payload)
+      else {
+        const { addOrder } = await import('../services/firestore')
+        await addOrder(payload)
+      }
+      closeAdd()
+    } catch (err) {
+      console.error(err)
+      alert('Erreur lors de l\'ajout de la commande.')
+    }
   }
 
   if (error) {
@@ -76,13 +145,17 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUp
         </div>
       </div>
       <div className="orders-table-wrap">
+        <div className="orders-toolbar-right">
+          <button type="button" className="btn" onClick={openAdd}>+ Ajouter commande</button>
+        </div>
         <table className="orders-table">
           <thead>
             <tr>
-              <th>N° commande</th>
               <th>Client</th>
               <th>Téléphone</th>
               <th>Date</th>
+              <th>Heure</th>
+              <th>Lieu de livraison</th>
               <th>Articles</th>
               <th>Total</th>
               <th>Note (téléphone)</th>
@@ -90,7 +163,7 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUp
             </tr>
           </thead>
           <tbody>
-            {filtered.map((order) => {
+            {sorted.map((order) => {
               const clientName =
                 order.name ||
                 (typeof order.client === 'string' && order.client) ||
@@ -124,12 +197,28 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUp
                         ? new Date(rawDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
                         : String(rawDate))
                     : '—'
+              // heure de commande: peut provenir de plusieurs champs
+              const rawTime = order.time ?? order.heure ?? order.orderTime ?? order.createdAt
+              const timeStr =
+                rawTime == null
+                  ? '—'
+                  : rawTime?.toDate != null
+                    ? rawTime.toDate().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                    : typeof rawTime === 'string' && /^\d{1,2}:\d{2}/.test(rawTime)
+                      ? rawTime
+                      : (typeof rawTime === 'string' && rawTime.length >= 16
+                          ? new Date(rawTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                          : '—')
+
+              const delivery =
+                order.deliveryLocation || order.deliveryAddress || order.address || order.lieu || order.location || order.shippingAddress || '—'
               return (
               <tr key={order.id}>
-                <td className="col-id">{order.id}</td>
                 <td>{clientName}</td>
                 <td>{phone}</td>
                 <td>{dateStr}</td>
+                <td>{timeStr}</td>
+                <td>{delivery}</td>
                 <td>
                   {Array.isArray(order.items)
                     ? order.items.length
@@ -177,7 +266,53 @@ export default function OrdersPage({ orders = [], onOrderStatusChange, onOrderUp
           </tbody>
         </table>
       </div>
-      {filtered.length === 0 && (
+      <Modal open={addOpen} onClose={closeAdd} title="Ajouter une commande">
+        <form className="order-add-form" onSubmit={submitAdd}>
+          <label>
+            Client
+            <input value={newOrder.client} onChange={(e) => handleAddChange('client', e.target.value)} required />
+          </label>
+          <label>
+            Téléphone
+            <input value={newOrder.phone} onChange={(e) => handleAddChange('phone', e.target.value)} />
+          </label>
+          <label>
+            Date
+            <input type="date" value={newOrder.date} onChange={(e) => handleAddChange('date', e.target.value)} />
+          </label>
+          <label>
+            Heure
+            <input type="time" value={newOrder.time} onChange={(e) => handleAddChange('time', e.target.value)} />
+          </label>
+          <label>
+            Lieu de livraison
+            <input value={newOrder.deliveryLocation} onChange={(e) => handleAddChange('deliveryLocation', e.target.value)} />
+          </label>
+          <label>
+            Articles (nombre)
+            <input type="number" min="0" value={newOrder.items} onChange={(e) => handleAddChange('items', e.target.value)} />
+          </label>
+          <label>
+            Total (FCFA)
+            <input type="number" step="0.01" value={newOrder.total} onChange={(e) => handleAddChange('total', e.target.value)} />
+          </label>
+          <label>
+            Statut
+            <select value={newOrder.status} onChange={(e) => handleAddChange('status', e.target.value)}>
+              {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{statusLabels[s] || s}</option>)}
+            </select>
+          </label>
+          <label>
+            Note
+            <textarea value={newOrder.note} onChange={(e) => handleAddChange('note', e.target.value)} />
+          </label>
+          <div className="modal-actions">
+            <button type="button" className="btn" onClick={closeAdd}>Annuler</button>
+            <button type="submit" className="btn btn-primary">Ajouter</button>
+          </div>
+        </form>
+      </Modal>
+      {sorted.length === 0 && (
         <p className="orders-empty">
           {orders.length === 0 ? 'Aucune commande. Les commandes seront enregistrées dans Firestore.' : 'Aucune commande pour ce filtre.'}
         </p>

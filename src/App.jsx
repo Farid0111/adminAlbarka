@@ -176,6 +176,16 @@ function App() {
       productsCount={products.length}
       products={products}
       orders={orders}
+      onAddOrder={async (order) => {
+        try {
+          // forward to firestore
+          const { addOrder: firestoreAddOrder } = await import('./services/firestore')
+          await firestoreAddOrder(order)
+        } catch (err) {
+          console.error(err)
+          alert('Erreur lors de l\'ajout de la commande.')
+        }
+      }}
       expenses={expenses}
       onOrderStatusChange={updateOrderStatus}
       onOrderUpdate={updateOrder}

@@ -111,6 +111,23 @@ export async function updateOrder(orderId, data) {
   await updateDoc(ref, payload)
 }
 
+export async function addOrder(data) {
+  const clean = Object.fromEntries(
+    Object.entries(data).filter(([, v]) => v !== undefined)
+  )
+  const payload = {
+    ...clean,
+    items: clean.items !== undefined ? Number(clean.items) : (clean.items || 0),
+    total: clean.total !== undefined ? Number(clean.total) : (clean.total || 0),
+    date: clean.date || new Date().toISOString().slice(0, 10),
+    status: clean.status || 'en attente',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  }
+  const ref = await addDoc(ordersRef(), payload)
+  return { id: ref.id, ...payload }
+}
+
 // ——— Dépenses (Comptabilité) ———
 const EXPENSES = 'expenses'
 
